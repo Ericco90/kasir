@@ -186,6 +186,20 @@ const app = {
             return;
         }
 
+        // Cek apakah URL Apps Script sudah diset (mencegah error di versi GitHub Pages)
+        if (typeof GAS_WEB_APP_URL !== 'undefined' && GAS_WEB_APP_URL.includes("ISI_DENGAN_URL")) {
+            const promptUrl = prompt("SISTEM KEAMANAN: URL Database belum ditemukan!\n\nSilakan masukkan URL Web App Google Apps Script Anda (Berakhiran /exec) untuk menghubungkan aplikasi ke Spreadsheet Anda:");
+            if (promptUrl && promptUrl.includes("script.google.com") && promptUrl.endsWith("/exec")) {
+                localStorage.setItem('kasirProGasUrl', promptUrl);
+                GAS_WEB_APP_URL = promptUrl;
+                alert("URL berhasil disimpan! Silakan klik Login lagi.");
+                return;
+            } else {
+                alert("URL tidak valid. Login dibatalkan.");
+                return;
+            }
+        }
+
         btn.innerText = "Memeriksa...";
         btn.disabled = true;
 
