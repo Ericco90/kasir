@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KasirPro - Aplikasi POS Modern</title>
+    
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#14B8A6">
+    <link rel="apple-touch-icon" href="img/icon-192.png">
+
+    <!-- Fonts: Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons: Material Symbols Rounded -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Chart.js for Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="light-mode">
+    
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-overlay active">
+        <div class="login-card">
+            <div class="logo center-text" style="display: flex; flex-direction: column; align-items: center;">
+                <span class="material-symbols-rounded logo-icon" style="font-size: 56px; color: var(--primary);">point_of_sale</span>
+                <h1 style="margin-top: 12px; font-size: 24px;">KasirPro</h1>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">Silakan login untuk masuk ke sistem</p>
+            </div>
+            <div class="login-form" style="margin-top: 32px;">
+                <div style="margin-bottom: 16px;">
+                    <label style="font-size: 13px; color: var(--text-secondary);">Username / PIN</label>
+                    <input type="text" id="loginUsername" class="form-input" placeholder="Masukkan admin" value="admin">
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <label style="font-size: 13px; color: var(--text-secondary);">Password</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan password" value="admin123">
+                </div>
+                <button class="btn btn-primary btn-block btn-large" onclick="app.doLogin()">Login Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation (Desktop) / Bottom Nav (Mobile) -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="material-symbols-rounded logo-icon">point_of_sale</span>
+                <span class="logo-text">KasirPro</span>
+            </div>
+            <button class="toggle-btn" id="toggleSidebar" aria-label="Toggle Menu">
+                <span class="material-symbols-rounded">menu_open</span>
+            </button>
+        </div>
+        
+        <ul class="nav-links">
+            <li class="nav-item active" data-target="dashboard">
+                <span class="material-symbols-rounded">dashboard</span>
+                <span class="nav-text">Dashboard</span>
+            </li>
+            <li class="nav-item" data-target="pos">
+                <span class="material-symbols-rounded">point_of_sale</span>
+                <span class="nav-text">Kasir (POS)</span>
+            </li>
+            <li class="nav-item" data-target="products">
+                <span class="material-symbols-rounded">inventory_2</span>
+                <span class="nav-text">Produk</span>
+            </li>
+            <li class="nav-item" data-target="stock">
+                <span class="material-symbols-rounded">warehouse</span>
+                <span class="nav-text">Stok</span>
+            </li>
+            <li class="nav-item" data-target="customers">
+                <span class="material-symbols-rounded">group</span>
+                <span class="nav-text">Pelanggan</span>
+            </li>
+            <li class="nav-item" data-target="reports">
+                <span class="material-symbols-rounded">bar_chart</span>
+                <span class="nav-text">Laporan</span>
+            </li>
+            <li class="nav-item" data-target="settings">
+                <span class="material-symbols-rounded">settings</span>
+                <span class="nav-text">Pengaturan</span>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer" style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="user-profile" style="cursor: pointer; flex-grow: 1;" onclick="document.querySelector('[data-target=\'settings\']').click()">
+                <div class="avatar" id="userAvatarInitials">A</div>
+                <div class="user-info">
+                    <p class="user-name">Admin Toko</p>
+                    <p class="user-role">Administrator</p>
+                </div>
+            </div>
+            <button onclick="app.doLogout()" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 8px; display: flex; align-items: center; justify-content: center; border-radius: 8px;" title="Logout">
+                <span class="material-symbols-rounded">logout</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="connection-status online" id="connectionStatus">
+                    <span class="material-symbols-rounded icon">wifi</span>
+                    <span class="text">Online</span>
+                </div>
+                <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle Dark Mode">
+                    <span class="material-symbols-rounded">dark_mode</span>
+                </button>
+                <button class="icon-btn" aria-label="Notifications">
+                    <span class="material-symbols-rounded">notifications</span>
+                    <span class="badge">3</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Page Container -->
+        <div class="page-container" id="pageContainer">
+            
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-teal"><span class="material-symbols-rounded">payments</span></div>
+                        <div class="stat-info">
+                            <p class="stat-label">Penjualan Hari Ini</p>
+                            <h3 class="stat-value">Rp 0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-blue"><span class="material-symbols-rounded">receipt_long</span></div>
+                        <div class="stat-info">
+                            <p class="stat-label">Total Transaksi</p>
+                            <h3 class="stat-value">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-orange"><span class="material-symbols-rounded">inventory</span></div>
+                        <div class="stat-info">
+                            <p class="stat-label">Total Produk</p>
+                            <h3 class="stat-value">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-red"><span class="material-symbols-rounded">warning</span></div>
+                        <div class="stat-info">
+                            <p class="stat-label">Stok Menipis</p>
+                            <h3 class="stat-value text-red">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-charts">
+                    <div class="chart-container">
+                        <h2>Grafik Penjualan 7 Hari Terakhir</h2>
+                        <div style="position: relative; height: 300px; width: 100%;">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="top-products">
+                        <h2>Produk Terlaris</h2>
+                        <ul class="product-list-simple">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="recent-transactions">
+                    <h2>Transaksi Terbaru</h2>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID Transaksi</th>
+                                    <th>Waktu</th>
+                                    <th>Pelanggan</th>
+                                    <th>Total</th>
+                                    <th>Pembayaran</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- POS / Kasir View -->
+            <section id="view-pos" class="view-section pos-layout">
+                <div class="pos-left">
+                    <div class="pos-search">
+                        <div class="search-bar">
+                            <span class="material-symbols-rounded">search</span>
+                            <input type="text" id="posSearch" placeholder="Cari nama produk, SKU, atau scan barcode...">
+                        </div>
+                        <button class="btn btn-icon btn-scan"><span class="material-symbols-rounded">barcode_scanner</span></button>
+                    </div>
+                    <div class="pos-categories">
+                        <button class="cat-btn active">Semua</button>
+                        <button class="cat-btn">Sembako</button>
+                        <button class="cat-btn">Minuman</button>
+                        <button class="cat-btn">Snack</button>
+                    </div>
+                    <div class="pos-products-grid" id="posProductGrid">
+                        <!-- Product cards will be generated here -->
+                    </div>
+                </div>
+                
+                <div class="pos-right cart-panel">
+                    <div class="cart-header">
+                        <h2>Keranjang Belanja</h2>
+                        <button class="btn-clear" onclick="posApp.clearCart()">
+                            <span class="material-symbols-rounded">delete_sweep</span> Kosongkan
+                        </button>
+                    </div>
+                    
+                    <div class="cart-customer">
+                        <div class="search-bar small">
+                            <span class="material-symbols-rounded">person</span>
+                            <input type="text" placeholder="Pilih Pelanggan (Opsional)">
+                        </div>
+                    </div>
+
+                    <div class="cart-items" id="cartItems">
+                        <!-- Empty State -->
+                        <div class="empty-cart" id="emptyCart">
+                            <span class="material-symbols-rounded">shopping_cart</span>
+                            <p>Keranjang masih kosong</p>
+                        </div>
+                        <!-- Items will be generated here -->
+                    </div>
+
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span id="cartSubtotal">Rp 0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Diskon</span>
+                            <span id="cartDiscount">Rp 0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" id="toggleTax" checked onchange="posApp.toggleTax()" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--primary);">
+                                Pajak (11%)
+                            </span>
+                            <span id="cartTax">Rp 0</span>
+                        </div>
+                        <div class="summary-row total-row">
+                            <span>Total</span>
+                            <span id="cartTotal">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <div class="cart-actions">
+                        <button class="btn btn-primary btn-large btn-block" onclick="posApp.showPaymentModal()">
+                            Bayar <span id="btnPayTotal">Rp 0</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products View -->
+            <section id="view-products" class="view-section">
+                <div class="page-header-actions">
+                    <div class="search-bar">
+                        <span class="material-symbols-rounded">search</span>
+                        <input type="text" placeholder="Cari produk...">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-outline"><span class="material-symbols-rounded">file_download</span> Export</button>
+                        <button class="btn btn-outline"><span class="material-symbols-rounded">upload_file</span> Import</button>
+                        <button class="btn btn-primary" onclick="app.openModal('productModal')"><span class="material-symbols-rounded">add</span> Tambah Produk</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Foto</th>
+                                    <th>SKU/Barcode</th>
+                                    <th>Nama Produk</th>
+                                    <th>Kategori</th>
+                                    <th>Harga Modal</th>
+                                    <th>Harga Jual</th>
+                                    <th>Stok</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody">
+                                <!-- Data dummy atau hasil fetch -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Stock View -->
+            <section id="view-stock" class="view-section">
+                <div class="page-header-actions">
+                    <div class="search-bar">
+                        <span class="material-symbols-rounded">search</span>
+                        <input type="text" placeholder="Cari riwayat stok...">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-outline"><span class="material-symbols-rounded">file_download</span> Export</button>
+                        <button class="btn btn-primary bg-red" style="color:white; border:none;"><span class="material-symbols-rounded">remove</span> Stok Keluar</button>
+                        <button class="btn btn-primary"><span class="material-symbols-rounded">add</span> Stok Masuk</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Produk</th>
+                                    <th>Tipe</th>
+                                    <th>Jumlah</th>
+                                    <th>Keterangan</th>
+                                    <th>Petugas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Customers View -->
+            <section id="view-customers" class="view-section">
+                <div class="page-header-actions">
+                    <div class="search-bar">
+                        <span class="material-symbols-rounded">search</span>
+                        <input type="text" placeholder="Cari nama, WA...">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary"><span class="material-symbols-rounded">person_add</span> Tambah Pelanggan</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Pelanggan</th>
+                                    <th>WhatsApp</th>
+                                    <th>Total Belanja</th>
+                                    <th>Member Point</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Reports View -->
+            <section id="view-reports" class="view-section">
+                <div class="page-header-actions">
+                    <div class="search-bar" style="background: transparent; border:none; padding: 0;">
+                        <input type="date" class="form-input" style="margin-top:0; height:44px; width: auto;">
+                        <span style="margin:0 10px; color: var(--text-secondary);">s/d</span>
+                        <input type="date" class="form-input" style="margin-top:0; height:44px; width: auto;">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-outline"><span class="material-symbols-rounded">picture_as_pdf</span> PDF</button>
+                        <button class="btn btn-success"><span class="material-symbols-rounded">table_view</span> Excel</button>
+                    </div>
+                </div>
+                <div class="stats-grid" style="margin-bottom: 20px;">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-teal"><span class="material-symbols-rounded">point_of_sale</span></div>
+                        <div class="stat-info">
+                            <p class="stat-label">Total Pendapatan</p>
+                            <h3 class="stat-value">Rp 0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-blue"><span class="material-symbols-rounded">trending_up</span></div>
+                        <div class="stat-info">
+                            <p class="stat-label">Keuntungan Kotor</p>
+                            <h3 class="stat-value">Rp 0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Rincian Penjualan</h2>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Total Transaksi</th>
+                                    <th>Pendapatan</th>
+                                    <th>Keuntungan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Settings View -->
+            <section id="view-settings" class="view-section">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div class="card">
+                        <h2>Profil Toko</h2>
+                        <div style="display: grid; gap: 16px; margin-top: 16px;">
+                            <div>
+                                <label style="font-size: 13px; color: var(--text-secondary);">Nama Toko</label>
+                                <input type="text" class="form-input" value="KasirPro Store">
+                            </div>
+                            <div>
+                                <label style="font-size: 13px; color: var(--text-secondary);">Alamat Lengkap</label>
+                                <textarea class="form-input" rows="3">Jl. Contoh Alamat No 123, Jakarta</textarea>
+                            </div>
+                            <div>
+                                <label style="font-size: 13px; color: var(--text-secondary);">WhatsApp / Telepon</label>
+                                <input type="text" class="form-input" value="081234567890">
+                            </div>
+                            <button class="btn btn-primary" style="width: fit-content;">Simpan Profil</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2>Pengaturan Transaksi & Struk</h2>
+                        <div style="display: grid; gap: 16px; margin-top: 16px;">
+                            <div>
+                                <label style="font-size: 13px; color: var(--text-secondary);">Pajak (%)</label>
+                                <input type="number" class="form-input" value="11">
+                            </div>
+                            <div>
+                                <label style="font-size: 13px; color: var(--text-secondary);">Catatan Footer Struk</label>
+                                <input type="text" class="form-input" value="Terima Kasih Atas Kunjungan Anda">
+                            </div>
+                            <div style="display: flex; gap: 20px; align-items: center; margin-top: 10px;">
+                                <label style="display: flex; align-items: center; gap: 8px; color: var(--text-primary); cursor: pointer;">
+                                    <input type="checkbox" checked> Tampilkan Logo di Struk
+                                </label>
+                            </div>
+                            <button class="btn btn-primary" style="width: fit-content;">Simpan Pengaturan</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Pembayaran</h2>
+                <button class="btn-close" onclick="app.closeModal('paymentModal')"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-total-display">
+                    <h3>Total Tagihan</h3>
+                    <h1 id="paymentTotalDisplay">Rp 0</h1>
+                </div>
+                
+                <div class="payment-methods">
+                    <div class="pay-method active" data-method="cash">
+                        <span class="material-symbols-rounded">payments</span>
+                        <span>Tunai</span>
+                    </div>
+                    <div class="pay-method" data-method="qris">
+                        <span class="material-symbols-rounded">qr_code_2</span>
+                        <span>QRIS</span>
+                    </div>
+                    <div class="pay-method" data-method="transfer">
+                        <span class="material-symbols-rounded">account_balance</span>
+                        <span>Transfer</span>
+                    </div>
+                </div>
+                
+                <div class="cash-input-section" id="cashInputSection">
+                    <label>Nominal Uang Diterima</label>
+                    <input type="number" id="cashAmount" class="form-input large-input" placeholder="0">
+                    <div class="quick-cash">
+                        <button class="btn btn-outline quick-cash-btn" data-val="exact">Uang Pas</button>
+                        <button class="btn btn-outline quick-cash-btn" data-val="50000">50.000</button>
+                        <button class="btn btn-outline quick-cash-btn" data-val="100000">100.000</button>
+                    </div>
+                    
+                    <div class="change-display">
+                        <span>Kembalian:</span>
+                        <span id="cashChange" class="change-amount">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="app.closeModal('paymentModal')">Batal</button>
+                <button class="btn btn-primary" onclick="posApp.processPayment()">Selesaikan Pembayaran</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="receiptModal">
+        <div class="modal-container small">
+            <div class="modal-header">
+                <h2>Transaksi Sukses</h2>
+                <button class="btn-close" onclick="posApp.closeReceipt()"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body center-text">
+                <div class="success-icon"><span class="material-symbols-rounded">check_circle</span></div>
+                <h3>Pembayaran Berhasil!</h3>
+                <p>Kembalian: <strong id="receiptChange">Rp 0</strong></p>
+                
+                <div class="receipt-preview" id="receiptPreview">
+                    <!-- Receipt HTML goes here -->
+                    <div class="receipt-content">
+                        <h3 class="receipt-store-name">KasirPro Store</h3>
+                        <p class="receipt-address">Jl. Contoh Alamat No 123</p>
+                        <p class="receipt-date" id="receiptDate">09/06/2026 10:35</p>
+                        <hr class="receipt-divider">
+                        <!-- Items -->
+                        <div class="receipt-items" id="receiptItemsList"></div>
+                        <hr class="receipt-divider">
+                        <div class="receipt-row"><span>Total</span><span id="receiptTotalVal">Rp 0</span></div>
+                        <div class="receipt-row"><span>Tunai</span><span id="receiptCashVal">Rp 0</span></div>
+                        <div class="receipt-row"><span>Kembalian</span><span id="receiptChangeVal">Rp 0</span></div>
+                        <hr class="receipt-divider">
+                        <p class="receipt-footer">Terima Kasih Atas Kunjungan Anda</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer actions-grid">
+                <button class="btn btn-outline" onclick="posApp.printReceipt()"><span class="material-symbols-rounded">print</span> Cetak Struk</button>
+                <button class="btn btn-outline"><span class="material-symbols-rounded">picture_as_pdf</span> PDF</button>
+                <button class="btn btn-success"><span class="material-symbols-rounded">chat</span> Kirim WA</button>
+                <button class="btn btn-primary btn-block grid-span-full" onclick="posApp.closeReceipt()">Transaksi Baru</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Tambah Produk Baru</h2>
+                <button class="btn-close" onclick="app.closeModal('productModal')"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div style="display: grid; gap: 16px;">
+                    <div>
+                        <label style="font-size: 13px; color: var(--text-secondary);">Nama Produk</label>
+                        <input type="text" id="prodName" class="form-input" placeholder="Contoh: Indomie Goreng">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div>
+                            <label style="font-size: 13px; color: var(--text-secondary);">Kategori</label>
+                            <select id="prodCategory" class="form-input">
+                                <option value="Makanan">Makanan</option>
+                                <option value="Minuman">Minuman</option>
+                                <option value="Sembako">Sembako</option>
+                                <option value="Snack">Snack</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 13px; color: var(--text-secondary);">Stok Awal</label>
+                            <input type="number" id="prodStock" class="form-input" placeholder="0">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div>
+                            <label style="font-size: 13px; color: var(--text-secondary);">Harga Modal</label>
+                            <input type="number" id="prodCapital" class="form-input" placeholder="0">
+                        </div>
+                        <div>
+                            <label style="font-size: 13px; color: var(--text-secondary);">Harga Jual</label>
+                            <input type="number" id="prodPrice" class="form-input" placeholder="0">
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size: 13px; color: var(--text-secondary);">Foto Produk</label>
+                        <input type="file" id="prodImage" class="form-input" accept="image/*" style="padding: 10px; background: var(--bg-surface);">
+                        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Pilih dari PC atau HP Anda.</p>
+                    </div>
+                    <div id="uploadPreviewContainer" style="display:none; margin-top: 10px; text-align: center;">
+                        <img id="imgPreview" style="max-height: 120px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="app.closeModal('productModal')">Batal</button>
+                <button class="btn btn-primary" id="btnSaveProduct" onclick="app.saveProduct()">Simpan Produk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/pos.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registered', reg))
+                    .catch(err => console.error('Service Worker registration failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
